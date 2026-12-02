@@ -12,13 +12,13 @@ class TestBrands:
 
     @allure.story("GET /brandsList")
     @allure.title("Список брендов возвращается")
+    @pytest.mark.smoke
     @allure.severity(allure.severity_level.CRITICAL)
     def test_get_brands(self, brands_service: BrandsService):
         with allure.step("Получаем список брендов"):
             brands = brands_service.get_brands()
-
             assert isinstance(brands, list)
-            assert len(brands) > 33
+            assert len(brands) > 1 and len(brands) > 33
 
         with allure.step("Проверить структуру, типы и уникальность брендов"):
             brand_ids = []
