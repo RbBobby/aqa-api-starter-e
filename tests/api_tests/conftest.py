@@ -7,7 +7,16 @@ from requests import Response
 from api.client import ApiClient
 from api.sevices.brands_service import BrandsService
 from api.sevices.products_service import ProductsService
+from api.sevices.user_service import UsersService
 
+def pytest_collection_modifyitems(items):
+    for item in items:
+        if item.get_closest_marker("api") or item.get_closest_marker("ui"):
+            continue
+        if "ui" in item.path.parts:
+            item.add_marker(pytest.mark.ui)
+        else:
+            item.add_marker(pytest.mark.api)
 
 def _attach_http(response: Response) -> None:
     request = response.request
@@ -69,16 +78,9 @@ def api_client():
 def brands_service(api_client: ApiClient) -> BrandsService:
     return BrandsService(api_client)
 
-
-def pytest_collection_modifyitems(items):
-    for item in items:
-        if item.get_closest_marker("api") or item.get_closest_marker("ui"):
-            continue
-        if "ui" in item.path.parts:
-            item.add_marker(pytest.mark.ui)
-        else:
-            item.add_marker(pytest.mark.api)
-
+@pytest.fixture
+def users_service(api_client: ApiClient) -> UsersService:
+    return UsersService(api_client)
 
 @pytest.fixture
 def products_service(api_client: ApiClient) -> ProductsService:
