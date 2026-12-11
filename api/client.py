@@ -20,3 +20,6 @@ class ApiClient:
 
     def put(self, path: str, **kwargs) -> requests.Response:
         return self.session.put(f"{self.base_url}{path}", timeout=self.timeout, **kwargs)
+
+    def delete(self, path: str, **kwargs) -> requests.Response:
+        return self.session.delete(f"{self.base_url}{path}", timeout=self.timeout, **kwargs)

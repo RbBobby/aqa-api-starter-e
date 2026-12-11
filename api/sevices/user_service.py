@@ -51,9 +51,9 @@ class UsersService:
 
 
     def verify_login_with_valid_details(self, email: str, password: str):
-        responce = self.api_client.post(ENDPOINT_VERIFY_LOGIN , json={"email": email, "password": password})
-        assert responce.status_code == 200, f"Статус код = {responce.status_code}"
-        return responce.json()
+        response = self.api_client.post(ENDPOINT_VERIFY_LOGIN , json={"email": email, "password": password})
+        assert response.status_code == 200, f"Статус код = {response.status_code}"
+        return response.json()
 
     def get_user_account_detail_by_email(self, email: str):
         responce = self.api_client.get(ENDPOINT_GET_USER_ACCOUNT_DETAIL_BY_EMAIL, params={"email": email})
@@ -66,36 +66,46 @@ class UsersService:
     name: str,
     email: str, 
     password: str, 
-    birth_day: str,
+    birth_date: str,
     birth_month: str, 
     birth_year: str, 
-    first_name: str, 
-    last_name: str, 
+    firstname: str,
+    lastname: str,
     company: str, 
     address1: str, 
     address2: str, 
     country: str, 
     state: str, 
     city: str, 
-    zipcode: str
+    zipcode: str,
+    mobile_number: str = "1234567890"
     ):
-        json = {
+        payload = {
                 "title": title,
                 "name": name,
                 "email": email,
                 "password": password,
-                "birth_day": birth_day,
+                "birth_date": birth_date,
                 "birth_month": birth_month,
                 "birth_year": birth_year,
-                "first_name": first_name,
-                "last_name": last_name,
+                "firstname": firstname,
+                "lastname": lastname,
                 "company": company,
                 "address1": address1,
                 "address2": address2,
                 "country": country,
                 "state": state,
                 "city": city,
-                "zipcode": zipcode}
-        responce = self.api_client.post(ENDPOINT_CREATE_ACCOUNT, json=json)
-        assert responce.status_code == 200, f"Статус код = {responce.status_code}"
+                "zipcode": zipcode,
+                "mobile_number": mobile_number}
+        responce = self.api_client.post(ENDPOINT_CREATE_ACCOUNT, data=payload)
+        assert responce.status_code in [200, 201], f"Статус код = {responce.status_code}"
         return responce.json()
+
+    def delete_account(self, email: str, password: str):
+        with allure.step(f"POST /deleteAccount (email: {email})"):
+            response = self.api_client.post("/deleteAccount", data={"email": email, "password": password})
+
+            if hasattr(response, 'json'):
+                return response.json()
+            return response
