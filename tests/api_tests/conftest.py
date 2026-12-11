@@ -3,7 +3,7 @@ import json
 import allure
 import pytest
 from requests import Response
-
+from tests.factories.user_factory import generate_user_data
 from api.client import ApiClient
 from api.sevices.brands_service import BrandsService
 from api.sevices.products_service import ProductsService
@@ -66,6 +66,11 @@ class AllureApiClient(ApiClient):
             _attach_http(response)
             return response
 
+    def delete(self, path: str, **kwargs) -> Response:
+        with allure.step(f"DELETE {path}"):
+            response = super().put(path, **kwargs)
+            _attach_http(response)
+            return response
 
 @pytest.fixture(scope="session")
 def api_client():
@@ -85,3 +90,19 @@ def users_service(api_client: ApiClient) -> UsersService:
 @pytest.fixture
 def products_service(api_client: ApiClient) -> ProductsService:
     return ProductsService(api_client)
+
+@pytest.fixture(scope="function")
+def created_user(users_service):
+    data = generate_user_data()
+
+    with allure.step("Создаём тестового пользователя"):
+        create_response = users_service.create_account(**data)
+        assert create_response.get("responseCode") == 201, f"Не удалось создать: {create_response}"
+
+    yield {"data": data}
+
+    with allure.step("Удаляем тестового пользователя"):
+        try:
+            users_service.delete_account(data["email"], data["password"])
+        except Exception:
+            pass
